@@ -21,6 +21,7 @@ static unsigned int __attribute__((aligned(16))) display_list[262144];
 static float player_x, player_y, velocity_x, velocity_y;
 static int attached_wall, score, best_score;
 static int animation_tick;
+static float camera_y;
 static int game_state; /* 0 menu, 1 playing, 2 paused, 3 game over */
 static unsigned int previous_buttons;
 
@@ -71,7 +72,7 @@ static void number(int value, float x, float y, float scale, unsigned int color)
 }
 
 static void reset_game(void) {
-    player_x=42.0f; player_y=135.0f;
+    player_x=42.0f; player_y=135.0f; camera_y=0.0f;
     velocity_x=velocity_y=0.0f;
     attached_wall=0; score=0; game_state=1;
 }
@@ -121,6 +122,12 @@ static void update_game(SceCtrlData pad) {
         attached_wall=1;
     }
 
+    if (player_y<105.0f) {
+        float lift=105.0f-player_y;
+        player_y=105.0f;
+        camera_y+=lift;
+        score=(int)(camera_y/42.0f);
+    }
     if (player_y<25.0f) { player_y=25.0f; velocity_y=0.5f; }
     if (player_y>260.0f) {
         game_state=3;
@@ -184,11 +191,35 @@ static void draw_scene(void) {
     rect(445,0,5,SCREEN_H,0xFF9A8060);
     {
         int y;
-        for (y=8; y<SCREEN_H; y+=34) {
-            rect(0,(float)y,30,2,0xFF594535);
-            rect(450,(float)y,30,2,0xFF594535);
-            rect(8,(float)y+12,13,3,0xFFB18D64);
-            rect(458,(float)y+12,13,3,0xFFB18D64);
+        int shift=(int)camera_y;
+        for (y=-34; y<SCREEN_H+34; y+=34) {
+            int sy=(y-(shift%34)+SCREEN_H+34)%(SCREEN_H+34);
+            rect(0,(float)sy,30,2,0xFF594535);
+            rect(450,(float)sy,30,2,0xFF594535);
+            rect(8,(float)sy+12,13,3,0xFFB18D64);
+            rect(458,(float)sy+12,13,3,0xFFB18D64);
+        }
+        /* Alternating rock ledges and hanging vines move as the monkey climbs. */
+        for (y=-86; y<SCREEN_H+86; y+=86) {
+            int sy=(y-(shift%86)+SCREEN_H+86)%(SCREEN_H+86);
+            if (((y/86)&1)==0) {
+                rect(30,(float)sy,22,7,0xFFB08B5D);
+                rect(32,(float)sy+7,16,3,0xFF6B523C);
+            } else {
+                rect(428,(float)sy+28,22,7,0xFFB08B5D);
+                rect(432,(float)sy+35,16,3,0xFF6B523C);
+            }
+        }
+        {
+            int v=(shift/2)%300;
+            rect(82,(float)((20-v+300)%300),3,54,0xFF397C45);
+            rect(82,(float)((62-v+300)%300),12,3,0xFF397C45);
+            rect(390,(float)((130-v+300)%300),3,39,0xFF397C45);
+            rect(381,(float)((159-v+300)%300),12,3,0xFF397C45);
+            rect(132,(float)((218-v+300)%300),3,48,0xFF397C45);
+            rect(132,(float)((248-v+300)%300),11,3,0xFF397C45);
+            rect(342,(float)((178-v+300)%300),3,55,0xFF397C45);
+            rect(334,(float)((210-v+300)%300),11,3,0xFF397C45);
         }
         /* Small rock shelves make the shaft look like a place, not two flat bars. */
         for (y=48; y<SCREEN_H; y+=86) {
