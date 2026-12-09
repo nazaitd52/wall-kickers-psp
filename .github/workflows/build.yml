@@ -1,0 +1,35 @@
+name: Build PSP EBOOT
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build with PSPSDK
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/src" \
+            -w /src \
+            pspdev/pspdev:latest \
+            make clean all
+
+      - name: Verify EBOOT
+        run: |
+          test -s EBOOT.PBP
+          file EBOOT.PBP || true
+
+      - name: Upload EBOOT.PBP
+        uses: actions/upload-artifact@v4
+        with:
+          name: wall-kickers-psp-eboot
+          path: EBOOT.PBP
+          if-no-files-found: error
