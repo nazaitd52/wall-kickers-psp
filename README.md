@@ -1,23 +1,25 @@
 # Wall Kickers PSP
 
-A homebrew prototype for PSP (including PSP Street / E1008), built with the official PSPSDK toolchain.
+An early PSP homebrew prototype inspired by the wall-jumping arcade gameplay of Wall Kickers. Target device includes PSP Street / E1008.
 
 ## Current prototype
-- 480x272 PSP display
-- 2D wall-jump movement prototype
-- X to jump away from the current wall
-- Left / Right to steer
-- Start to restart the run
-- Simple original placeholder graphics (not ripped game assets)
+- 480x272 rendering through PSP GU
+- Title screen and start prompt (press X or Start)
+- Wall-to-wall jumping
+- Left / Right steering
+- Score counter and session best
+- Pause screen (Start)
+- Game-over screen and quick restart (X or Start)
+- Original placeholder character and background graphics
 
 ## Build
-Install PSPSDK and run:
+Requires the PSPSDK toolchain. From the project root:
 
 ```sh
 make
 ```
 
-This produces `EBOOT.PBP` in the project directory. Copy the resulting `wallkickers` folder to:
+The intended output is `EBOOT.PBP`. Copy it to:
 
 ```
 /PSP/GAME/wallkickers/EBOOT.PBP
@@ -25,10 +27,10 @@ This produces `EBOOT.PBP` in the project directory. Copy the resulting `wallkick
 
 Then launch it from Game > Memory Stick.
 
-## Status
-Early playable prototype. This is not yet a complete recreation: character selection, scoring, obstacles, menus, sound, and save data are planned for later iterations.
-
 ## Controls
-- **X** — jump off the wall
-- **Left / Right** — steer
-- **Start** — restart
+- **X** — jump away from the wall / start / retry
+- **Left / Right** — steer while airborne
+- **Start** — pause or resume; start or retry from menu screens
+
+## Development status
+Prototype source is committed, but it has not yet been compiled or tested on PSP hardware. This is not a complete recreation. Animated character sprites, authentic level art, obstacles, sound, persistent save data, and further gameplay tuning remain to be implemented.
