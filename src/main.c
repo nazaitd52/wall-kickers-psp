@@ -11,9 +11,9 @@ PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER | THREAD_ATTR_VFPU);
 #define SCREEN_H 272
 #define BUF_W 512
 #define FRAME_SIZE (BUF_W * SCREEN_H)
-#define GRAVITY 0.28f
-#define JUMP_X 3.8f
-#define JUMP_Y -6.1f
+#define GRAVITY 0.22f
+#define JUMP_X 7.8f
+#define JUMP_Y -7.8f
 
 typedef struct { float x, y, z; } Vertex;
 
@@ -120,8 +120,8 @@ static void draw_text(const char *str, float x, float y, float scale, unsigned i
 
 static void reset_game(void) {
     player_x=42.0f; player_y=135.0f; camera_y=0.0f;
-    velocity_x=velocity_y=0.0f;
-    attached_wall=0; score=0; hit_flash=0; bananas_collected=0; banana_mask=0; game_state=1;
+    velocity_x=JUMP_X; velocity_y=JUMP_Y;
+    attached_wall=-1; score=0; hit_flash=0; bananas_collected=0; banana_mask=0; game_state=1;
 }
 
 static void update_game(SceCtrlData pad) {
@@ -211,7 +211,7 @@ static void update_game(SceCtrlData pad) {
     {
         int i;
         for (i=0; i<8; ++i) {
-            float world_y=150.0f+(float)i*210.0f;
+            float world_y=420.0f+(float)i*210.0f;
             float sy=world_y-camera_y;
             if (sy>player_y-13.0f && sy<player_y+13.0f) {
                 int from_left=(i&1)==0;
@@ -319,7 +319,7 @@ static void draw_scene(void) {
         {
             int i;
             for (i=0; i<8; ++i) {
-                float sy=150.0f+(float)i*210.0f-camera_y;
+                float sy=420.0f+(float)i*210.0f-camera_y;
                 if (sy>-24.0f && sy<SCREEN_H+24.0f) {
                     if ((i&1)==0) {
                         rect(30,sy,170,13,0xFF69432C);
