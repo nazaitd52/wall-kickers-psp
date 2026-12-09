@@ -74,6 +74,50 @@ static void number(int value, float x, float y, float scale, unsigned int color)
     }
 }
 
+
+static const unsigned char *glyph(char c) {
+    static const unsigned char A[7]={14,17,17,31,17,17,17};
+    static const unsigned char B[7]={30,17,17,30,17,17,30};
+    static const unsigned char C[7]={14,17,16,16,16,17,14};
+    static const unsigned char E[7]={31,16,16,30,16,16,31};
+    static const unsigned char G[7]={14,17,16,23,17,17,15};
+    static const unsigned char H[7]={17,17,17,31,17,17,17};
+    static const unsigned char I[7]={31,4,4,4,4,4,31};
+    static const unsigned char J[7]={7,2,2,2,18,18,12};
+    static const unsigned char K[7]={17,18,20,24,20,18,17};
+    static const unsigned char L[7]={16,16,16,16,16,16,31};
+    static const unsigned char M[7]={17,27,21,21,17,17,17};
+    static const unsigned char N[7]={17,25,21,19,17,17,17};
+    static const unsigned char O[7]={14,17,17,17,17,17,14};
+    static const unsigned char P[7]={30,17,17,30,16,16,16};
+    static const unsigned char R[7]={30,17,17,30,20,18,17};
+    static const unsigned char S[7]={15,16,16,14,1,1,30};
+    static const unsigned char T[7]={31,4,4,4,4,4,4};
+    static const unsigned char U[7]={17,17,17,17,17,17,14};
+    static const unsigned char V[7]={17,17,17,17,17,10,4};
+    static const unsigned char Y[7]={17,17,10,4,4,4,4};
+    static const unsigned char SPACE[7]={0,0,0,0,0,0,0};
+    switch(c) {
+        case 'A': return A; case 'B': return B; case 'C': return C;
+        case 'E': return E; case 'G': return G; case 'H': return H;
+        case 'I': return I; case 'J': return J; case 'K': return K;
+        case 'L': return L; case 'M': return M; case 'N': return N;
+        case 'O': return O; case 'P': return P; case 'R': return R;
+        case 'S': return S; case 'T': return T; case 'U': return U;
+        case 'V': return V; case 'Y': return Y; default: return SPACE;
+    }
+}
+static void draw_text(const char *str, float x, float y, float scale, unsigned int color) {
+    while (*str) {
+        const unsigned char *g=glyph(*str++);
+        int r,c;
+        for (r=0;r<7;++r) for (c=0;c<5;++c)
+            if (g[r] & (1u<<(4-c)))
+                rect(x+c*scale,y+r*scale,scale-0.35f,scale-0.35f,color);
+        x+=6.0f*scale;
+    }
+}
+
 static void reset_game(void) {
     player_x=42.0f; player_y=135.0f; camera_y=0.0f;
     velocity_x=velocity_y=0.0f;
@@ -322,16 +366,18 @@ static void draw_scene(void) {
         rect(229,123,22,24,0xFF71452D);
         rect(222,126,7,20,0xFF71452D); rect(251,126,7,20,0xFF71452D);
         rect(230,145,7,18,0xFF402719); rect(243,145,7,18,0xFF402719);
-        /* Press X indicator */
-        rect(166,178,148,5,0xFF55D68B);
-        rect(190,188,100,3,0xFFB7C7D9);
+        draw_text("WALL KICKERS",151,35,3.0f,0xFFFFFFFF);
+        draw_text("JUNGLE CLIMB",166,73,1.5f,0xFFFFD56A);
+        draw_text("PRESS X",198,181,2.0f,0xFF55D68B);
     } else {
         draw_player();
         /* Score meter */
         rect(27,12,112,10,0xFF30445E);
         rect(29,14,(float)((score>20?20:score)*5),6,0xFF55D68B);
-        number(score,210,14,3.0f,0xFFFFFFFF);
-        number(bananas_collected,390,14,3.0f,0xFFFFD54A);
+        draw_text("SCORE",27,29,1.0f,0xFFD9E4F2);
+        number(score,27,40,2.4f,0xFFFFFFFF);
+        draw_text("BANANAS",365,29,1.0f,0xFFFFD56A);
+        number(bananas_collected,390,40,2.4f,0xFFFFD54A);
     }
 
     if (game_state==2 || game_state==3) {
@@ -340,8 +386,11 @@ static void draw_scene(void) {
         rect(124,169,232,4,0xFF55D68B);
         rect(124,101,4,72,0xFF55D68B);
         rect(352,101,4,72,0xFF55D68B);
-        number(game_state==2?2:score,205,120,6.0f,0xFFFFFFFF);
-        number(best_score,205,148,3.0f,0xFF55D68B);
+        draw_text(game_state==2?"PAUSED":"GAME OVER",157,112,2.0f,0xFFFFFFFF);
+        draw_text("SCORE",165,137,1.0f,0xFFD9E4F2);
+        number(score,235,135,2.0f,0xFFFFFFFF);
+        draw_text("BEST",165,155,1.0f,0xFF55D68B);
+        number(best_score,235,153,2.0f,0xFF55D68B);
     }
 
     sceGuFinish();
