@@ -8,7 +8,7 @@ ASFLAGS = $(CFLAGS)
 
 LIBS = -lpspgu -lpspgum -lpspdisplay -lpspge -lpspctrl -lm
 BUILD_PRX = 1
-PSP_FW_VERSION = 目
+PSP_FW_VERSION = 150
 EXTRA_TARGETS = EBOOT.PBP
 PSP_EBOOT_TITLE = Wall Kickers PSP
 
