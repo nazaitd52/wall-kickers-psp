@@ -20,6 +20,7 @@ typedef struct { float x, y, z; } Vertex;
 static unsigned int __attribute__((aligned(16))) display_list[262144];
 static float player_x, player_y, velocity_x, velocity_y;
 static int attached_wall, score, best_score;
+static int animation_tick;
 static int game_state; /* 0 menu, 1 playing, 2 paused, 3 game over */
 static unsigned int previous_buttons;
 
@@ -105,6 +106,7 @@ static void update_game(SceCtrlData pad) {
     if (velocity_x>4.3f) velocity_x=4.3f;
     if (velocity_x< -4.3f) velocity_x= -4.3f;
 
+    ++animation_tick;
     velocity_y+=GRAVITY;
     player_x+=velocity_x;
     player_y+=velocity_y;
@@ -127,13 +129,35 @@ static void update_game(SceCtrlData pad) {
 }
 
 static void draw_player(void) {
-    /* Simple original placeholder character; replace with sprite animation later. */
-    rect(player_x-8, player_y-8, 16, 17, 0xFF32BDE4);
-    circle(player_x, player_y-15, 7, 0xFFF2D2A7);
-    rect(player_x-6, player_y+8, 5, 6, 0xFF26364D);
-    rect(player_x+2, player_y+8, 5, 6, 0xFF26364D);
-    rect(player_x-11, player_y-5, 4, 10, 0xFFF2D2A7);
-    rect(player_x+7, player_y-5, 4, 10, 0xFFF2D2A7);
+    /* Original cartoon monkey assembled from GU shapes (no external copyrighted art). */
+    float swing = (float)((animation_tick / 6) % 2) * 3.0f;
+    unsigned int fur=0xFF71452D, dark=0xFF402719, skin=0xFFB98258;
+    /* Curled tail */
+    circle(player_x-13,player_y+5,8,fur);
+    circle(player_x-13,player_y+5,4,0xFF18243A);
+    /* Legs and feet */
+    rect(player_x-8,player_y+10,6,10,fur);
+    rect(player_x+2,player_y+10,6,10,fur);
+    rect(player_x-11,player_y+17,9,4,dark);
+    rect(player_x+2,player_y+17,9,4,dark);
+    /* Body */
+    circle(player_x,player_y+2,12,fur);
+    circle(player_x,player_y+4,7,skin);
+    /* Arms swing while jumping */
+    rect(player_x-14,player_y-4-swing,5,14,fur);
+    rect(player_x+9,player_y-4+swing,5,14,fur);
+    circle(player_x-12,player_y+9-swing,4,skin);
+    circle(player_x+12,player_y+9+swing,4,skin);
+    /* Head, ears and muzzle */
+    circle(player_x-10,player_y-15,6,fur);
+    circle(player_x+10,player_y-15,6,fur);
+    circle(player_x,player_y-15,12,fur);
+    circle(player_x,player_y-11,7,skin);
+    circle(player_x-4,player_y-17,2,0xFFFFFFFF);
+    circle(player_x+4,player_y-17,2,0xFFFFFFFF);
+    circle(player_x-4,player_y-17,1,0xFF101010);
+    circle(player_x+4,player_y-17,1,0xFF101010);
+    rect(player_x-2,player_y-11,4,2,dark);
 }
 
 static void draw_scene(void) {
@@ -151,28 +175,54 @@ static void draw_scene(void) {
     rect(0,0,SCREEN_W,4,0xFF526A86);
     rect(0,268,SCREEN_W,4,0xFF526A86);
 
-    /* Climbing walls */
-    rect(0,0,19,SCREEN_H,0xFF8799B0);
-    rect(461,0,19,SCREEN_H,0xFF8799B0);
-    rect(19,0,3,SCREEN_H,0xFFB7C7D9);
-    rect(458,0,3,SCREEN_H,0xFFB7C7D9);
-    /* Wall grip marks */
+    /* Deep jungle-cliff shaft: layered rock, brick seams, vines and ledges. */
+    rect(0,0,SCREEN_W,SCREEN_H,0xFF49372F);
+    rect(0,0,SCREEN_W,SCREEN_H,0xFF49372F);
+    rect(0,0,30,SCREEN_H,0xFF75604B);
+    rect(450,0,30,SCREEN_H,0xFF75604B);
+    rect(30,0,5,SCREEN_H,0xFF9A8060);
+    rect(445,0,5,SCREEN_H,0xFF9A8060);
     {
         int y;
-        for (y=12; y<SCREEN_H; y+=24) {
-            rect(5,(float)y,8,3,0xFF657B95);
-            rect(467,(float)y,8,3,0xFF657B95);
+        for (y=8; y<SCREEN_H; y+=34) {
+            rect(0,(float)y,30,2,0xFF594535);
+            rect(450,(float)y,30,2,0xFF594535);
+            rect(8,(float)y+12,13,3,0xFFB18D64);
+            rect(458,(float)y+12,13,3,0xFFB18D64);
         }
+        /* Small rock shelves make the shaft look like a place, not two flat bars. */
+        for (y=48; y<SCREEN_H; y+=86) {
+            rect(30,(float)y,18,6,0xFFB08B5D);
+            rect(432,(float)y+35,18,6,0xFFB08B5D);
+            rect(32,(float)y+6,14,3,0xFF6B523C);
+            rect(434,(float)y+41,14,3,0xFF6B523C);
+        }
+        /* Hanging jungle vines */
+        rect(82,0,3,54,0xFF397C45);
+        rect(82,42,12,3,0xFF397C45);
+        rect(390,0,3,39,0xFF397C45);
+        rect(381,29,12,3,0xFF397C45);
+        rect(132,188,3,48,0xFF397C45);
+        rect(132,218,11,3,0xFF397C45);
+        rect(342,148,3,55,0xFF397C45);
+        rect(334,180,11,3,0xFF397C45);
     }
 
     if (game_state==0) {
         /* Title card and animated-style character pose */
         rect(82,55,316,150,0xFF263A55);
         rect(92,65,296,130,0xFF304966);
-        circle(240,103,19,0xFFF2D2A7);
-        rect(225,122,30,35,0xFF32BDE4);
-        rect(215,150,16,23,0xFF26364D);
-        rect(249,150,16,23,0xFF26364D);
+        /* Monkey mascot on the title screen */
+        circle(240,145,8,0xFF71452D);
+        circle(226,100,10,0xFF71452D);
+        circle(254,100,10,0xFF71452D);
+        circle(240,104,20,0xFF71452D);
+        circle(240,111,12,0xFFB98258);
+        circle(233,99,3,0xFFFFFFFF); circle(247,99,3,0xFFFFFFFF);
+        circle(233,99,1.5f,0xFF101010); circle(247,99,1.5f,0xFF101010);
+        rect(229,123,22,24,0xFF71452D);
+        rect(222,126,7,20,0xFF71452D); rect(251,126,7,20,0xFF71452D);
+        rect(230,145,7,18,0xFF402719); rect(243,145,7,18,0xFF402719);
         /* Press X indicator */
         rect(166,178,148,5,0xFF55D68B);
         rect(190,188,100,3,0xFFB7C7D9);
