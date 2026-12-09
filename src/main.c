@@ -22,6 +22,7 @@ static float player_x, player_y, velocity_x, velocity_y;
 static int attached_wall, score, best_score;
 static int animation_tick;
 static float camera_y;
+static int hit_flash;
 static int game_state; /* 0 menu, 1 playing, 2 paused, 3 game over */
 static unsigned int previous_buttons;
 
@@ -74,7 +75,7 @@ static void number(int value, float x, float y, float scale, unsigned int color)
 static void reset_game(void) {
     player_x=42.0f; player_y=135.0f; camera_y=0.0f;
     velocity_x=velocity_y=0.0f;
-    attached_wall=0; score=0; game_state=1;
+    attached_wall=0; score=0; hit_flash=0; game_state=1;
 }
 
 static void update_game(SceCtrlData pad) {
@@ -127,6 +128,21 @@ static void update_game(SceCtrlData pad) {
         player_y=105.0f;
         camera_y+=lift;
         score=(int)(camera_y/42.0f);
+    }
+    /* Branch obstacles are placed in the scrolling shaft at fixed world heights. */
+    {
+        int i;
+        for (i=0; i<8; ++i) {
+            float world_y=150.0f+(float)i*210.0f;
+            float sy=world_y-camera_y;
+            if (sy>player_y-13.0f && sy<player_y+13.0f) {
+                int from_left=(i&1)==0;
+                if ((from_left && player_x<205.0f) || (!from_left && player_x>275.0f)) {
+                    game_state=3;
+                    if (score>best_score) best_score=score;
+                }
+            }
+        }
     }
     if (player_y<25.0f) { player_y=25.0f; velocity_y=0.5f; }
     if (player_y>260.0f) {
@@ -220,6 +236,24 @@ static void draw_scene(void) {
             rect(132,(float)((248-v+300)%300),11,3,0xFF397C45);
             rect(342,(float)((178-v+300)%300),3,55,0xFF397C45);
             rect(334,(float)((210-v+300)%300),11,3,0xFF397C45);
+        }
+        /* Thick fallen branches: alternating sides leave a changing passage. */
+        {
+            int i;
+            for (i=0; i<8; ++i) {
+                float sy=150.0f+(float)i*210.0f-camera_y;
+                if (sy>-24.0f && sy<SCREEN_H+24.0f) {
+                    if ((i&1)==0) {
+                        rect(30,sy,170,13,0xFF69432C);
+                        rect(30,sy,170,3,0xFFB98258);
+                        rect(185,sy-5,15,18,0xFF4B2E20);
+                    } else {
+                        rect(280,sy,170,13,0xFF69432C);
+                        rect(280,sy,170,3,0xFFB98258);
+                        rect(280,sy-5,15,18,0xFF4B2E20);
+                    }
+                }
+            }
         }
         /* Small rock shelves make the shaft look like a place, not two flat bars. */
         for (y=48; y<SCREEN_H; y+=86) {
