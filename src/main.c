@@ -23,6 +23,8 @@ static int attached_wall, score, best_score;
 static int animation_tick;
 static float camera_y;
 static int hit_flash;
+static int bananas_collected;
+static unsigned int banana_mask;
 static int game_state; /* 0 menu, 1 playing, 2 paused, 3 game over */
 static unsigned int previous_buttons;
 
@@ -75,12 +77,27 @@ static void number(int value, float x, float y, float scale, unsigned int color)
 static void reset_game(void) {
     player_x=42.0f; player_y=135.0f; camera_y=0.0f;
     velocity_x=velocity_y=0.0f;
-    attached_wall=0; score=0; hit_flash=0; game_state=1;
+    attached_wall=0; score=0; hit_flash=0; bananas_collected=0; banana_mask=0; game_state=1;
 }
 
 static void update_game(SceCtrlData pad) {
     unsigned int pressed=pad.Buttons & ~previous_buttons;
     previous_buttons=pad.Buttons;
+
+
+    /* Golden banana collectibles, drawn in world space with the camera. */
+    if (game_state!=0) {
+        int i;
+        for (i=0; i<14; ++i) {
+            float by=95.0f+(float)i*150.0f-camera_y;
+            float bx=((i&1)==0)?300.0f:180.0f;
+            if (!(banana_mask & (1u<<i)) && by>-20.0f && by<SCREEN_H+20.0f) {
+                circle(bx,by,7.0f,0xFF22A5D9);
+                circle(bx+2.0f,by-1.0f,5.0f,0xFF35D7F0);
+                rect(bx-1.0f,by-9.0f,3.0f,3.0f,0xFF4C8A36);
+            }
+        }
+    }
 
     if (game_state==0) {
         if (pressed & (PSP_CTRL_CROSS|PSP_CTRL_START)) reset_game();
@@ -127,7 +144,24 @@ static void update_game(SceCtrlData pad) {
         float lift=105.0f-player_y;
         player_y=105.0f;
         camera_y+=lift;
-        score=(int)(camera_y/42.0f);
+        score=(int)(camera_y/42.0f) + bananas_collected*5;
+    }
+
+    /* Collectible bananas in the safe lane beside alternating branches. */
+    {
+        int i;
+        for (i=0; i<14; ++i) {
+            float world_y=95.0f+(float)i*150.0f;
+            float sy=world_y-camera_y;
+            float bx=((i&1)==0)?300.0f:180.0f;
+            if (!(banana_mask & (1u<<i)) &&
+                sy>player_y-18.0f && sy<player_y+18.0f &&
+                player_x>bx-22.0f && player_x<bx+22.0f) {
+                banana_mask |= (1u<<i);
+                ++bananas_collected;
+                score=(int)(camera_y/42.0f)+bananas_collected*5;
+            }
+        }
     }
     /* Branch obstacles are placed in the scrolling shaft at fixed world heights. */
     {
@@ -297,6 +331,7 @@ static void draw_scene(void) {
         rect(27,12,112,10,0xFF30445E);
         rect(29,14,(float)((score>20?20:score)*5),6,0xFF55D68B);
         number(score,210,14,3.0f,0xFFFFFFFF);
+        number(bananas_collected,390,14,3.0f,0xFFFFD54A);
     }
 
     if (game_state==2 || game_state==3) {
